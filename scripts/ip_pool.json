@@ -1,10 +1,189 @@
 {
-  "subnet": "192.168.1.0/24",
-  "range_start": "192.168.1.100",
-  "range_end": "192.168.1.110",
-  "leases": {
-    "clint1": "192.168.1.100",
-    "clint2": "192.168.1.101",
-    "maruf": "192.168.1.102"
+  "version": "2.0",
+  "description": "Advanced DHCP IP Pool Configuration",
+  "global_settings": {
+    "default_lease_time": 86400,
+    "max_lease_time": 604800,
+    "authoritative": true,
+    "ddns_update": false,
+    "log_facility": "local7"
+  },
+  "subnets": [
+    {
+      "id": 1,
+      "name": "Main Network",
+      "subnet": "192.168.1.0/24",
+      "range_start": "192.168.1.100",
+      "range_end": "192.168.1.200",
+      "gateway": "192.168.1.1",
+      "dns_servers": ["8.8.8.8", "8.8.4.4"],
+      "ntp_servers": ["pool.ntp.org"],
+      "domain_name": "local",
+      "lease_time": 86400,
+      "vlan_id": null,
+      "interface": "eth0",
+      "relay_agent": null,
+      "options": {
+        "1": "255.255.255.0",
+        "3": "192.168.1.1",
+        "6": "8.8.8.8,8.8.4.4",
+        "15": "local",
+        "51": "86400",
+        "54": "192.168.1.1"
+      },
+      "reservations": [
+        {
+          "mac_address": "00:11:22:33:44:55",
+          "ip_address": "192.168.1.50",
+          "hostname": "server1",
+          "description": "Main server",
+          "lease_time": 604800
+        },
+        {
+          "mac_address": "00:11:22:33:44:66",
+          "ip_address": "192.168.1.51",
+          "hostname": "server2",
+          "description": "Backup server",
+          "lease_time": 604800
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Guest Network",
+      "subnet": "192.168.2.0/24",
+      "range_start": "192.168.2.100",
+      "range_end": "192.168.2.200",
+      "gateway": "192.168.2.1",
+      "dns_servers": ["8.8.8.8", "8.8.4.4"],
+      "ntp_servers": ["pool.ntp.org"],
+      "domain_name": "guest.local",
+      "lease_time": 3600,
+      "vlan_id": 100,
+      "interface": "eth0.100",
+      "relay_agent": null,
+      "options": {
+        "1": "255.255.255.0",
+        "3": "192.168.2.1",
+        "6": "8.8.8.8,8.8.4.4",
+        "15": "guest.local",
+        "51": "3600",
+        "54": "192.168.2.1"
+      },
+      "reservations": []
+    },
+    {
+      "id": 3,
+      "name": "IoT Network",
+      "subnet": "10.0.0.0/24",
+      "range_start": "10.0.0.100",
+      "range_end": "10.0.0.200",
+      "gateway": "10.0.0.1",
+      "dns_servers": ["1.1.1.1", "1.0.0.1"],
+      "ntp_servers": ["time.google.com"],
+      "domain_name": "iot.local",
+      "lease_time": 604800,
+      "vlan_id": 200,
+      "interface": "eth0.200",
+      "relay_agent": null,
+      "options": {
+        "1": "255.255.255.0",
+        "3": "10.0.0.1",
+        "6": "1.1.1.1,1.0.0.1",
+        "15": "iot.local",
+        "51": "604800",
+        "54": "10.0.0.1"
+      },
+      "reservations": [
+        {
+          "mac_address": "aa:bb:cc:dd:ee:ff",
+          "ip_address": "10.0.0.10",
+          "hostname": "smart-tv",
+          "description": "Living room TV",
+          "lease_time": 2592000
+        },
+        {
+          "mac_address": "aa:bb:cc:dd:ee:aa",
+          "ip_address": "10.0.0.11",
+          "hostname": "smart-thermostat",
+          "description": "HVAC controller",
+          "lease_time": 2592000
+        }
+      ]
+    }
+  ],
+  "relay_agents": [
+    {
+      "id": 1,
+      "name": "Building A",
+      "ip_address": "192.168.10.1",
+      "subnet_id": 1,
+      "description": "Main building relay"
+    },
+    {
+      "id": 2,
+      "name": "Building B",
+      "ip_address": "192.168.10.2",
+      "subnet_id": 2,
+      "description": "Secondary building relay"
+    }
+  ],
+  "dhcp_options": {
+    "global": {
+      "1": "Subnet Mask",
+      "3": "Router",
+      "6": "DNS Servers",
+      "15": "Domain Name",
+      "51": "Lease Time",
+      "54": "Server Identifier",
+      "66": "TFTP Server Name",
+      "67": "Bootfile Name",
+      "119": "Domain Search List",
+      "121": "Classless Static Route"
+    },
+    "pool_specific": {
+      "1": {
+        "66": "192.168.1.10",
+        "67": "pxelinux.0"
+      },
+      "2": {
+        "66": "192.168.2.10",
+        "67": "guest-boot.0"
+      },
+      "3": {
+        "66": "10.0.0.10",
+        "67": "iot-boot.0"
+      }
+    }
+  },
+  "security": {
+    "rate_limiting": {
+      "max_requests_per_minute": 60,
+      "max_requests_per_hour": 1000,
+      "block_duration": 300
+    },
+    "blacklist": [
+      "00:00:00:00:00:00",
+      "ff:ff:ff:ff:ff:ff"
+    ],
+    "whitelist": [
+      "00:11:22:33:44:55",
+      "00:11:22:33:44:66"
+    ]
+  },
+  "monitoring": {
+    "log_level": "info",
+    "metrics_enabled": true,
+    "alert_thresholds": {
+      "pool_exhaustion": 0.9,
+      "high_lease_utilization": 0.8,
+      "failed_authentications": 10
+    }
+  },
+  "backup": {
+    "auto_backup": true,
+    "backup_interval": 86400,
+    "retention_days": 30,
+    "backup_location": "../backups/"
   }
 }
